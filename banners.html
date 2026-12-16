@@ -1,0 +1,59 @@
+<!doctype html>
+<html lang="th">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>เลือกแบนเนอร์</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Thai:wght@400;600;700&family=Inter:wght@300;400;800;900&display=swap">
+<style>
+  * { box-sizing: border-box; margin: 0; }
+  body { font: 15px/1.6 Inter, "IBM Plex Sans Thai", sans-serif; color: #17141f; padding: 1rem 4vw 3rem; }
+  .label { margin: 1.75rem 0 .5rem; font-weight: 700; }
+  section { overflow: hidden; }
+  h1 { font-size: clamp(1.8rem, 8vw, 4.5rem); line-height: 1.1; white-space: nowrap; }
+  img { display: block; }
+  .ink { filter: invert(1); mix-blend-mode: multiply; }
+  .btn { display: inline-block; margin-top: 1rem; padding: .6rem 1.4rem; font-weight: 700; background: #fff; color: #000; }
+
+  .a { text-align: center; padding: 2.5rem 1rem; border-bottom: 1px solid #000; }
+  .a img { width: 96px; margin: 0 auto 1rem; }
+  .a h1 { font-weight: 300; letter-spacing: .25em; font-size: clamp(1.5rem, 6vw, 3.2rem); }
+
+  .b { border-block: 2px solid #000; padding: 1rem 0; }
+  .b h1 { font-weight: 900; font-size: clamp(2.6rem, 13vw, 9rem); letter-spacing: -.05em; line-height: .95; }
+  .b h1.o { color: #fff; -webkit-text-stroke: 3px #000; paint-order: stroke fill; }
+
+  .c { display: grid; grid-template-columns: 1fr 1fr; }
+  .c > div { background: #000; color: #fff; padding: clamp(1rem, 4vw, 3rem); align-self: stretch; }
+  .c h1 { font-size: clamp(1.5rem, 5.5vw, 4rem); }
+  .c figure { background: #eceef0; display: grid; place-items: center; padding: 1rem; }
+  .c img { width: min(200px, 100%); }
+
+  .d { background: #efeaff; border-radius: 24px; padding: clamp(1.25rem, 4vw, 2.5rem); }
+  .d h1 { color: #6a4bef; font-weight: 800; }
+  .d ol { display: grid; grid-template-columns: repeat(3, 1fr); gap: .5rem; padding: 0; list-style: none; margin-top: 1rem; }
+  .d li { background: #fff; border-radius: 14px; padding: .75rem; font-weight: 700; }
+  .d li b { display: block; color: #6a4bef; font-size: 1.5rem; }
+
+  .e { background: #000 repeating-linear-gradient(115deg, transparent 0 22px, #ffffff12 22px 24px); color: #fff; text-align: center; padding: clamp(2rem, 7vw, 5rem) 1rem; }
+  .e img { width: 72px; margin: 0 auto .75rem; mix-blend-mode: screen; }
+  .e h1 { font-weight: 900; font-style: italic; }
+</style>
+</head>
+<body>
+  <p class="label">แบบ 1 · มินิมอลขาว</p>
+  <section class="a"><img class="ink" src="/logo.png" alt=""><h1>PRE-ORDER</h1><p>สั่งจองเสื้อออนไลน์</p></section>
+
+  <p class="label">แบบ 2 · ตัวอักษรยักษ์สตรีท</p>
+  <section class="b"><h1>PRE-ORDER</h1><h1 class="o">KLUNGSHIRT</h1></section>
+
+  <p class="label">แบบ 3 · แบ่งครึ่งแบบ adidas</p>
+  <section class="c"><div><h1>PRE-<br>ORDER</h1><p>สั่งจอง แนบสลิป ติดตามสถานะ</p><span class="btn">เลือกเสื้อ →</span></div><figure><img class="ink" src="/logo.png" alt=""></figure></section>
+
+  <p class="label">แบบ 4 · ม่วงอ่อน บอกขั้นตอน</p>
+  <section class="d"><h1>พรีออเดอร์เสื้อ</h1><ol><li><b>1</b>เลือกเสื้อ</li><li><b>2</b>โอนและแนบสลิป</li><li><b>3</b>ติดตามและรับเสื้อ</li></ol></section>
+
+  <p class="label">แบบ 5 · ดำลายเฉียง สปอร์ต</p>
+  <section class="e"><img src="/logo.png" alt=""><h1>PRE-ORDER</h1><p>KLUNGSHIRT IF</p></section>
+</body>
+</html>

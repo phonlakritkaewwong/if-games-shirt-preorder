@@ -1,0 +1,28 @@
+<!doctype html>
+<html lang="th">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'wasm-unsafe-eval'; connect-src 'self' https://*.supabase.co; img-src 'self' data: blob: https://*.supabase.co; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; object-src 'none'; base-uri 'none'; form-action 'self'">
+  <title>KLUNGSHIRT IF พรีออเดอร์เสื้อ</title>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Thai:wght@400;600;700&family=Inter:wght@400;600;800&display=swap">
+</head>
+<body>
+  <p id="demo" class="strip" hidden>โหมดตัวอย่าง · ยังไม่ได้ต่อ Supabase · ห้ามใส่ข้อมูลจริง</p>
+  <header>
+    <a class="logo" href="#/"><img src="/logo.png" alt="" width="328" height="288">KLUNGSHIRT IF</a>
+    <nav>
+      <a href="#/">สินค้า</a>
+      <a href="#/orders">ออเดอร์ของฉัน</a>
+      <a id="contact" target="_blank" rel="noopener noreferrer" hidden>ติดต่อแอดมิน</a>
+      <a id="admin" href="#/admin" hidden>แอดมิน</a>
+      <button class="link" id="auth">เข้าสู่ระบบ</button>
+      <a class="cart" href="#/cart">ตะกร้า <b id="count"></b></a>
+    </nav>
+  </header>
+  <main></main>
+  <dialog id="modal"></dialog>
+  <div id="toast" popover="manual" role="status"></div>
+  <script type="module" src="/src/main.js"></script>
+</body>
+</html>
