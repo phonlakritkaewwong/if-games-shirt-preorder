@@ -187,7 +187,7 @@ async function checkout() {
       ${field('contact', 'ช่องทางติดต่อ (LINE / IG / FB)', html`maxlength="200"`)}
       <p><small>ข้อมูลในหน้านี้และรูปสลิปใช้เพื่อตรวจการชำระเงิน จัดการคำสั่งซื้อ และส่งมอบเสื้อ โดยแอดมินของร้านเห็นข้อมูลได้ หากต้องการแก้ไขหรือลบข้อมูล กรุณาติดต่อแอดมิน</small></p></div>
     <div class="panel"><h2>2. โอนเงิน</h2>
-      <div class="bank"><small>${s.bank_name}</small><b>${s.account_no}</b><span>${s.account_name}</span>
+      <div class="bank"><strong class="bankname">${/กรุงไทย|krung ?thai|ktb/i.test(s.bank_name) && html`<img src="/banks/ktb.png" alt="" width="48" height="48">`}${s.bank_name}</strong><b>${s.account_no}</b><span>${s.account_name}</span>
         <button type="button" class="link" id="copy">คัดลอกเลขบัญชี</button></div>
       <p class="row total"><span>ยอดที่ต้องโอน</span><b>${baht(t.total)}</b></p>
       <ul>${t.lines.map(l => html`<li>${l.product.name} ไซส์ ${l.size} × ${l.qty}</li>`)}</ul>

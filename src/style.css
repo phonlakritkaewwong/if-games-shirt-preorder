@@ -106,6 +106,7 @@ input[readonly] { background: var(--tile) !important; }
 @keyframes float { 50% { translate: -50% calc(-50% - 7px); } }
 @media (prefers-reduced-motion: reduce) { .stage .c-front { animation: none; } }
 @media (width <= 480px) { .hero { grid-template-columns: 1fr; } }
+.bankname { display: flex; align-items: center; gap: .6rem; margin-bottom: .5rem; font-size: 1.35rem; }
 .zoomed { display: block; max-width: 100%; max-height: 78vh; margin: auto; }
 .gallery img { cursor: zoom-in; }
 td .note { display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden; max-width: 14rem; }
