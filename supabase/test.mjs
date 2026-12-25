@@ -24,7 +24,7 @@ await db.exec(readFileSync(new URL('./schema.sql', import.meta.url), 'utf8'))
 
 const id = n => `00000000-0000-0000-0000-${String(n).padStart(12, "0")}`
 const A = id(1), B = id(2), ADMIN = id(3), OUT = id(4), SHIRT = id(5), PROMO = id(6), ENDED = id(7), WHITE = id(8), MIX = id(9), FREE = id(10), AMT = id(11)
-const emails = { [A]: 'admin@example.com', [B]: '99900002@go.buu.ac.th', [ADMIN]: '99900003@go.buu.ac.th', [OUT]: 'x@gmail.com' }
+const emails = { [A]: '99900001@go.buu.ac.th', [B]: '99900002@go.buu.ac.th', [ADMIN]: '99900003@go.buu.ac.th', [OUT]: 'x@gmail.com' }
 await db.exec(`
   insert into auth.users values ('${A}'),('${B}'),('${ADMIN}'),('${OUT}');
   insert into public.admins values ('${ADMIN}');

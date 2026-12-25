@@ -29,4 +29,11 @@ assert.deepEqual(t1.amounts, [85, 1234.5]); assert.ok(t1.amountOk); assert.equal
 assert.equal(ocr.judge('ยอด 189.00 เลข 123-4-52645-1', 85, '123-4-52645-1').amountOk, false)
 assert.equal(ocr.judge('เลข 1234526451', 1, '123-4-52645-1').account, 'full')
 assert.equal(ocr.judge('xxx-x-x9999-x', 1, '123-4-52645-1').account, false)
+// ชื่อผู้รับ: บัญชีร่วมที่สลิปตัดท้าย, วรรณยุกต์อ่านพลาด, คนละคน (ชื่อสมมติ)
+const joint = 'นายสมชาย ใจดี และ นางสาวสมหญิง รักเรียน'
+assert.equal(ocr.judge('นายสมชาย ใจดี\nและ\n%%%-%-%6451-% 85.00', 85, '123-4-52645-1', joint).name, true)
+assert.equal(ocr.judge('นาย สมซาย ใจด', 85, '', joint).name, true)
+assert.equal(ocr.judge('นายวิชัย มั่นคง', 85, '', joint).name, false)
+assert.equal(ocr.judge('นายสมชาย', 85, '', '').name, null)
+assert.equal(ocr.judge('%%%-%-%6451-%', 1, '123-4-56451-9', joint).account, 'masked')
 console.log('lib ผ่าน')

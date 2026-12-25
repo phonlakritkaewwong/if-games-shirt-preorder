@@ -4,6 +4,7 @@ import { admin } from './admin.js'
 import { html, baht, date, price, saleState, STATUS, STEPS } from './lib.js'
 import { $, view, modal, toast, guard, bindSlips, shirtLines } from './ui.js'
 import { readSlipRef } from './slip.js'
+import { checkSlip } from './ocr.js'
 
 const store = {
   get cart() { return JSON.parse(localStorage.getItem('cart') ?? '[]') },
@@ -164,6 +165,13 @@ const needLogin = title => {
 
 async function checkout() {
   if (!me) return needLogin('เข้าสู่ระบบเพื่อสั่งซื้อ')
+  // is_buu() ใน schema.sql เป็นคนตัดสินจริง ตรงนี้แค่บอกสาเหตุก่อนกรอกฟอร์ม
+  if (!me.email.toLowerCase().endsWith('@go.buu.ac.th')) {
+    view(html`<div class="panel narrow center"><h1>บัญชีนี้สั่งซื้อไม่ได้</h1><p>คุณเข้าสู่ระบบด้วย ${me.email} สั่งซื้อได้เฉพาะบัญชี @go.buu.ac.th</p>
+      <button class="btn" id="switch">ออกจากระบบเพื่อเปลี่ยนบัญชี <span>→</span></button></div>`)
+    $('#switch').onclick = () => $('#auth').click()
+    return
+  }
   const t = calc()
   if (!t.lines.length) { location.hash = '#/cart'; return }
   const p = await api.getProfile() ?? {}
@@ -176,7 +184,8 @@ async function checkout() {
       ${field('major', 'สาขา', html`maxlength="100"`)}
       ${field('year', 'ชั้นปี', html`type="number" min="1" max="8"`)}
       <label>รหัสนิสิต<input value="${me.email.split('@')[0]}" readonly></label>
-      ${field('contact', 'ช่องทางติดต่อ (LINE / IG / FB)', html`maxlength="200"`)}</div>
+      ${field('contact', 'ช่องทางติดต่อ (LINE / IG / FB)', html`maxlength="200"`)}
+      <p><small>ข้อมูลในหน้านี้และรูปสลิปใช้เพื่อตรวจการชำระเงิน จัดการคำสั่งซื้อ และส่งมอบเสื้อ โดยแอดมินของร้านเห็นข้อมูลได้ หากต้องการแก้ไขหรือลบข้อมูล กรุณาติดต่อแอดมิน</small></p></div>
     <div class="panel"><h2>2. โอนเงิน</h2>
       <div class="bank"><small>${s.bank_name}</small><b>${s.account_no}</b><span>${s.account_name}</span>
         <button type="button" class="link" id="copy">คัดลอกเลขบัญชี</button></div>
@@ -184,8 +193,33 @@ async function checkout() {
       <ul>${t.lines.map(l => html`<li>${l.product.name} ไซส์ ${l.size} × ${l.qty}</li>`)}</ul>
       <h2>3. แนบสลิป</h2>
       <label>รูปสลิป (JPG/PNG ไม่เกิน 5 MB)<input type="file" name="slip" accept="image/jpeg,image/png,image/webp" required></label>
+      <p id="slipcheck" role="status" style="white-space: pre-line"></p>
       <button class="btn">ยืนยันการสั่งซื้อ <span>→</span></button></div></form>`)
   $('#copy').onclick = guard(async () => { await navigator.clipboard.writeText(s.account_no); toast('คัดลอกแล้ว') })
+  // ตรวจชื่อผู้รับกับยอดทันทีที่แนบ: แค่เตือน ไม่ห้ามส่ง เพราะ OCR อ่านผิดได้
+  const input = $('[name=slip]'), out = $('#slipcheck')
+  input.onchange = async () => {
+    const file = input.files[0]
+    out.className = ''
+    out.textContent = file ? 'กำลังตรวจสลิป…' : ''
+    if (!file || file.size > 5242880) return
+    let text, bad = true
+    try {
+      const r = await checkSlip(file, t.total, s)
+      bad = !r.amountOk || r.name === false
+      text = [
+        r.name === null ? '' : r.name ? '✓ ชื่อผู้รับตรง' : '⚠ ไม่พบชื่อบัญชีผู้รับบนสลิป',
+        r.amountOk ? '✓ ยอดตรง ' + baht(t.total) : '⚠ ยอดบนสลิปไม่ตรงกับ ' + baht(t.total),
+        bad ? 'กรุณาตรวจว่าแนบสลิปถูกใบ ถ้าถูกแล้วส่งได้เลย แอดมินจะตรวจอีกครั้ง' : '',
+      ].filter(Boolean).join('\n')
+    } catch (err) {
+      console.error(err)
+      text = 'ตรวจอัตโนมัติไม่ได้ ส่งได้เลย แอดมินจะตรวจอีกครั้ง'
+    }
+    if (input.files[0] !== file) return // เปลี่ยนไฟล์ระหว่างตรวจ
+    out.className = bad ? 'warn' : ''
+    out.textContent = text
+  }
   $('#pay').onsubmit = guard(async e => {
     const f = new FormData(e.target)
     const slip = f.get('slip')

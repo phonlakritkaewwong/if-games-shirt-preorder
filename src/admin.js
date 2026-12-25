@@ -33,7 +33,7 @@ const pickupCard = o => html`<section class="panel pickup-card"><p class="row"><
   <p><small>${o.student_id} · ${o.major} ปี ${o.year} · ${o.phone} · ${date(o.created_at)}</small></p>
   ${shirtLines(o.items)}
   <p class="row"><span>${slipCell(o)}</span><b>${baht(o.total)}</b></p>
-  ${o.status !== 'completed' && html`<button class="btn" data-done="${o.id}">ส่งมอบแล้ว <span>✓</span></button>`}</section>`
+  ${PAID.includes(o.status) && o.status !== 'completed' && html`<button class="btn" data-done="${o.id}">ส่งมอบแล้ว <span>✓</span></button>`}</section>`
 
 const bulk = html`<div class="bulk"><select id="to" aria-label="สถานะใหม่">${statusOptions('preorder')}</select>
   <button class="btn" id="apply">เปลี่ยนสถานะที่เลือก <span>→</span></button></div>`
@@ -45,9 +45,10 @@ function bindOrders(reload, settings) {
     modal(html`<h2>ตรวจสลิปอัตโนมัติ</h2><p id="chk" role="status">กำลังอ่านสลิป… (ครั้งแรกอาจใช้เวลาสักครู่)</p>
       <p><small>ยอดที่ต้องโอน ${baht(total)} · บัญชีที่ตั้งไว้ ${settings.account_no}<br>ผลนี้เป็นตัวช่วยเท่านั้น อ่านผิดได้ แอดมินต้องเช็กยอดเข้าบัญชีเองทุกครั้ง</small></p>
       <button class="btn" data-close>ปิด <span>✕</span></button>`)
-    const r = await checkSlip(await api.slipUrl(b.dataset.check), total, settings.account_no)
+    const r = await checkSlip(await api.slipUrl(b.dataset.check), total, settings)
     const mark = (ok, yes, no) => ok ? `✓ ${yes}` : `⚠ ${no}`
     $('#chk').innerHTML = [
+      mark(r.name, 'ชื่อผู้รับตรง', r.name === null ? 'ยังไม่ได้ตั้งชื่อบัญชี' : 'ไม่พบชื่อผู้รับที่ตั้งไว้'),
       mark(r.amountOk, 'ยอดตรง ' + baht(total), r.amounts.length ? 'ยอดไม่ตรง อ่านได้: ' + r.amounts.map(baht).join(', ') : 'อ่านยอดไม่ได้'),
       mark(r.account, r.account === 'full' ? 'พบเลขบัญชีตรงกับที่ตั้งไว้' : 'พบเลขบางส่วนที่ตรงกับบัญชีที่ตั้งไว้ (ไม่รู้ว่าเป็นผู้รับหรือผู้โอน)', 'ไม่พบเลขบัญชีที่ตรงกัน')].join('<br>')
   })
