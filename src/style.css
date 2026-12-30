@@ -120,32 +120,6 @@ td .items { min-width: 11rem; }
 td .items .nm { font-size: .8rem; margin-top: 0; }
 .items .print { font-weight: 700; letter-spacing: .02em; }
 
-/* แบนเนอร์หน้าแรก: สีมาจากแอดมิน ผ่านตัวแปร --bf --bt --tc --xc --ac --at */
-.banner { position: relative; overflow: hidden; isolation: isolate; display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); gap: 1.5rem; align-items: center;
-  margin: 0 0 1.25rem; padding: clamp(1.25rem, 4vw, 3rem); border-radius: 20px; color: var(--xc); min-height: clamp(380px, 44vw, 560px);
-  background: radial-gradient(110% 90% at 78% 30%, color-mix(in srgb, var(--ac) 38%, transparent), transparent 62%), linear-gradient(150deg, var(--bf) 35%, var(--bt)); }
-.banner::before { content: ""; position: absolute; inset: -60%; z-index: -1; opacity: .55; animation: b-spin 80s linear infinite;
-  background: repeating-conic-gradient(from 0deg at 62% 45%, color-mix(in srgb, var(--ac) 16%, transparent) 0 5deg, transparent 5deg 15deg); }
-.banner::after { content: ""; position: absolute; inset: 0; z-index: -1; pointer-events: none; background: linear-gradient(transparent 70%, rgba(0,0,0,.35)); }
-.b-badge { display: inline-flex; align-items: center; gap: .35rem; background: var(--ac); color: var(--at); font-weight: 800; padding: .4rem .9rem; border-radius: 99px;
-  letter-spacing: .03em; box-shadow: 0 0 0 5px color-mix(in srgb, var(--ac) 28%, transparent), 0 10px 34px color-mix(in srgb, var(--ac) 55%, transparent); animation: b-pulse 2.6s ease-in-out infinite; }
-.b-eyebrow { display: block; margin: 1.1rem 0 .3rem; color: var(--xc); opacity: .9; font-weight: 700; letter-spacing: .2em; }
-.b-title { margin: 0; color: var(--tc); font-size: clamp(2.8rem, 8.5vw, 7rem); font-weight: 900; font-style: italic; line-height: .9; letter-spacing: -.045em;
-  text-shadow: 0 5px 0 color-mix(in srgb, var(--ac) 75%, transparent), 0 22px 44px rgba(0,0,0,.5); }
-.b-sub { margin: 1rem 0 1.3rem; font-size: clamp(1rem, 1.6vw, 1.2rem); max-width: 34ch; color: var(--xc); }
-.b-row { display: flex; flex-wrap: wrap; gap: .9rem 1.3rem; align-items: center; }
-.b-price { font-size: clamp(1.5rem, 3.2vw, 2.4rem); font-weight: 900; color: var(--tc); }
-.b-btn { display: inline-flex; gap: .5rem; align-items: center; background: var(--ac); color: var(--at); text-decoration: none; font-weight: 800; font-size: 1.05rem;
-  padding: .9rem 1.5rem; border-radius: 12px; box-shadow: 0 12px 32px color-mix(in srgb, var(--ac) 45%, transparent); transition: transform .2s; }
-.b-btn:hover { transform: translateY(-2px) scale(1.04); }
-.b-stage { position: relative; align-self: stretch; min-height: 300px; }
-.b-shirt { position: absolute; width: 60%; left: calc(2% + var(--i) * 12.5%); top: calc(4% + var(--i) * 15%); rotate: calc(-9deg + var(--i) * 5deg);
-  border-radius: 14px; border: 3px solid rgba(255,255,255,.9); box-shadow: 0 22px 44px rgba(0,0,0,.5); z-index: calc(10 - var(--i));
-  animation: b-bob 6s ease-in-out infinite; animation-delay: calc(var(--i) * -1.5s); }
-@keyframes b-spin { to { rotate: 360deg; } }
-@keyframes b-bob { 50% { translate: 0 -12px; } }
-@keyframes b-pulse { 50% { scale: 1.05; } }
-@media (width <= 720px) { .banner { grid-template-columns: 1fr; } .b-stage { min-height: 62vw; } .b-shirt { width: 64%; } }
-@media (prefers-reduced-motion: reduce) { .banner::before, .b-shirt, .b-badge { animation: none; } }
-.banner-form .colors-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(11rem, 1fr)); gap: .5rem 1rem; }
-.banner-form input[type=color] { width: 100%; height: 2.4rem; padding: 0; }
+/* แบนเนอร์หน้าแรก: รูปที่แอดมินอัปโหลด */
+.banner-img { display: block; margin: 0 0 1.25rem; border-radius: 20px; overflow: hidden; }
+.banner-img img { width: 100%; height: auto; }

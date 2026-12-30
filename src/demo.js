@@ -26,10 +26,7 @@ const seed = {
     product('d', 'เสื้อกีฬา', 'เสื้อกีฬาสีน้ำเงิน', 250, '#1f5fd9', 7),
   ],
   promos: [{ id: 'p1', product_ids: ['a'], label: '2 ตัว ลด 50%', min_qty: 2, percent: 50, active: true }],
-  banner: { active: true, badge: 'ขายดีอันดับ 1 ปีที่แล้ว', eyebrow: 'PRE-ORDER 4 – 20 ม.ค.', title: 'IF GAMES 2026',
-    subtitle: 'เสื้อกีฬาคณะ 4 สี ใส่ชื่อและเบอร์ของคุณเองบนหลังเสื้อ', price_text: 'เริ่ม 249.-', button_text: 'สั่งจองเลย', button_link: '#/p/a',
-    image_paths: ['/banner/white-black.webp', '/banner/black-white.webp', '/banner/white-red.webp', '/banner/white-pink.webp'],
-    bg_from: '#07070c', bg_to: '#5a0b16', title_color: '#ffffff', text_color: '#f1f1f6', accent_color: '#ffc21a', accent_text_color: '#14110a' },
+  banner: { active: false, image_desktop_path: null, image_mobile_path: null, image_alt: '', link: '' },
 }
 
 const KEY = 'demo-db'
@@ -51,7 +48,7 @@ export default {
     products: db.products.map(p => ({ ...p, images: p.image_paths, size_chart: p.size_chart_path,
       art: { color: p.shirt_color, front: p.art_front_path, back: p.art_back_path, sleeve: p.art_sleeve_path } })),
     promos: db.promos, settings: db.settings,
-    banner: db.banner && { ...db.banner, images: db.banner.image_paths },
+    banner: db.banner && { ...db.banner, image_desktop: db.banner.image_desktop_path, image_mobile: db.banner.image_mobile_path },
   }),
   getProfile: async () => db.profile,
   saveProfile: async p => { db.profile = { ...p, student_id: db.user.email.split('@')[0] }; save() },

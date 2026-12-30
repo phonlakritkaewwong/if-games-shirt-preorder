@@ -2,7 +2,7 @@ import { api } from './api.js'
 import { html, baht, date, toCsv, promoRule, STATUS, PAID } from './lib.js'
 import { $, view, modal, toast, guard, bindSlips, shirtLines } from './ui.js'
 import { checkSlip } from './ocr.js'
-import { bannerHtml, BANNER_TEXT, BANNER_COLORS } from './banner.js'
+import { bannerHtml } from './banner.js'
 
 const TABS = { orders: 'ออเดอร์', summary: 'สรุปยอด', pickup: 'รับเสื้อ', products: 'สินค้า', promos: 'โปรโมชั่น', banner: 'แบนเนอร์', settings: 'ตั้งค่า', logs: 'Log' }
 let logged = false
@@ -228,39 +228,38 @@ const pages = {
     const b = data.banner
     shell('banner', html`<form class="panel banner-form" id="bannerform"><h2>แบนเนอร์หน้าแรก</h2>
       <label class="check"><input name="active" type="checkbox" ${b.active && 'checked'}> แสดงแบนเนอร์บนหน้าแรก</label>
-      ${BANNER_TEXT.map(([name, label, max]) => html`<label>${label}<input name="${name}" value="${b[name]}" maxlength="${max}"></label>`)}
-      <label>ลิงก์ปุ่ม (ขึ้นต้น #/ เช่น #/p/รหัสสินค้า หรือ https://)<input name="button_link" value="${b.button_link}" pattern="(#/|https://).*"></label>
-      <label>รูป (เลือกได้สูงสุด 6 รูป; เว้นว่าง = ใช้รูปเดิม ${b.image_paths.length} รูป)<input name="images" type="file" accept="image/jpeg,image/png,image/webp" multiple></label>
-      <fieldset class="colors-grid"><legend>สีในแบนเนอร์</legend>
-        ${BANNER_COLORS.map(([name, label]) => html`<label>${label}<input name="${name}" type="color" value="${b[name]}"></label>`)}</fieldset>
+      <label>รูปแบนเนอร์ จอคอม (แนะนำกว้าง 1920 สูง 640${b.image_desktop_path ? '; เว้นว่าง = ใช้รูปเดิม' : ''})<input name="image_desktop" type="file" accept="image/jpeg,image/png,image/webp"></label>
+      <label>รูปแบนเนอร์ มือถือ (แนะนำกว้าง 1080 สูง 1080; ไม่ใส่ = ใช้รูปจอคอม${b.image_mobile_path ? '; เว้นว่าง = ใช้รูปเดิม' : ''})<input name="image_mobile" type="file" accept="image/jpeg,image/png,image/webp"></label>
+      ${b.image_mobile_path && html`<label class="check"><input name="drop_mobile" type="checkbox"> เลิกใช้รูปมือถือเดิม (ใช้รูปจอคอมแทน)</label>`}
+      <label>ลิงก์เมื่อกดแบนเนอร์ (ขึ้นต้น #/ เช่น #/p/รหัสสินค้า หรือ https://; ว่าง = กดไม่ได้)<input name="link" value="${b.link}" pattern="(#/|https://).*"></label>
+      <label>คำอธิบายรูป (สำหรับคนที่มองไม่เห็นรูป)<input name="image_alt" value="${b.image_alt}" maxlength="120"></label>
       <button class="btn">บันทึก <span>→</span></button></form>
-      <h2>ตัวอย่าง</h2><div id="bannerpreview"></div>`)
+      <h2>ตัวอย่างจอคอม</h2><div id="bannerdesk"></div><h2>ตัวอย่างมือถือ</h2><div id="bannermob" style="max-width:390px"></div>`)
     const form = $('#bannerform')
-    let picked = b.images
+    let desk = b.image_desktop, mob = b.image_mobile
     const values = () => {
       const f = new FormData(form)
-      const v = { active: f.has('active'), button_link: f.get('button_link').trim() }
-      for (const [name] of BANNER_TEXT) v[name] = f.get(name).trim()
-      for (const [name] of BANNER_COLORS) v[name] = f.get(name)
-      return v
+      return { active: f.has('active'), link: f.get('link').trim(), image_alt: f.get('image_alt').trim() }
     }
+    const empty = text => html`<p class="empty">${text}</p>`
     const preview = () => {
       const v = values()
-      $('#bannerpreview').innerHTML = v.active ? bannerHtml({ ...v, images: picked }) : html`<p class="empty">ปิดแบนเนอร์อยู่ หน้าแรกจะไม่แสดงแบนเนอร์</p>`
+      const m = form.drop_mobile?.checked && !form.image_mobile.files[0] ? null : mob
+      $('#bannerdesk').innerHTML = !v.active ? empty('ปิดแบนเนอร์อยู่ หน้าแรกจะไม่แสดงแบนเนอร์') : desk ? bannerHtml({ ...v, image_desktop: desk }) : empty('ยังไม่ได้เลือกรูปจอคอม')
+      $('#bannermob').innerHTML = !v.active ? '' : (m || desk) ? bannerHtml({ ...v, image_desktop: m || desk }) : ''
     }
     form.oninput = preview
-    form.images.onchange = () => {
-      const files = [...form.images.files].slice(0, 6)
-      picked = files.length ? files.map(f => URL.createObjectURL(f)) : b.images
-      preview()
-    }
+    form.image_desktop.onchange = () => { const f = form.image_desktop.files[0]; desk = f ? URL.createObjectURL(f) : b.image_desktop; preview() }
+    form.image_mobile.onchange = () => { const f = form.image_mobile.files[0]; mob = f ? URL.createObjectURL(f) : b.image_mobile; preview() }
     preview()
-    form.onsubmit = guard(async e => {
-      const files = [...form.images.files].slice(0, 6)
+    form.onsubmit = guard(async () => {
       const v = values()
-      if (v.button_link && !/^(#\/|https:\/\/)/.test(v.button_link)) return toast('ลิงก์ปุ่มต้องขึ้นต้นด้วย #/ หรือ https://')
-      const image_paths = files.length ? await Promise.all(files.map(api.uploadImage)) : b.image_paths
-      await api.saveBanner({ ...v, image_paths })
+      const [dFile] = form.image_desktop.files, [mFile] = form.image_mobile.files
+      if (v.link && !/^(#\/|https:\/\/)/.test(v.link)) return toast('ลิงก์ต้องขึ้นต้นด้วย #/ หรือ https://')
+      if (v.active && !dFile && !b.image_desktop_path) return toast('เลือกรูปแบนเนอร์จอคอมก่อน')
+      v.image_desktop_path = dFile ? await api.uploadImage(dFile) : b.image_desktop_path ?? null
+      v.image_mobile_path = mFile ? await api.uploadImage(mFile) : form.drop_mobile?.checked ? null : b.image_mobile_path ?? null
+      await api.saveBanner(v)
       toast('บันทึกแล้ว')
       await refresh()
     })
