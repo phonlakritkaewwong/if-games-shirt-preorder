@@ -70,7 +70,7 @@ function product(id) {
       <fieldset class="sizes"><legend>เลือกไซส์</legend>
         ${p.sizes.map(s => html`<label><input type="radio" name="size" value="${s}"><span>${s}</span></label>`)}
         ${p.free_size && html`<label><input type="radio" name="size" value=""><span>ไซส์อื่น</span></label>
-          <input id="othersize" maxlength="30" placeholder="ระบุไซส์ที่ต้องการ เช่น 6XL" aria-label="ไซส์อื่น" hidden>`}</fieldset>
+          <input id="othersize" maxlength="30" placeholder="ระบุไซส์ที่ต้องการ เช่น 7XL" aria-label="ไซส์อื่น" hidden>`}</fieldset>
       ${p.personalize && html`<fieldset class="print"><legend>ชื่อและเบอร์บนหลังเสื้อ</legend>
         <label>ชื่อ (แทนคำว่า NAME)<input id="pname" maxlength="15" placeholder="ไม่เกิน 15 ตัวอักษร" autocomplete="off"></label>
         <label>เบอร์ (00-99)<input id="pnum" inputmode="numeric" maxlength="2" pattern="[0-9]{2}" placeholder="เช่น 07" autocomplete="off"></label></fieldset>`}
