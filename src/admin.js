@@ -2,8 +2,9 @@ import { api } from './api.js'
 import { html, baht, date, toCsv, promoRule, STATUS, PAID } from './lib.js'
 import { $, view, modal, toast, guard, bindSlips, shirtLines } from './ui.js'
 import { checkSlip } from './ocr.js'
+import { bannerHtml, BANNER_TEXT, BANNER_COLORS } from './banner.js'
 
-const TABS = { orders: 'ออเดอร์', summary: 'สรุปยอด', pickup: 'รับเสื้อ', products: 'สินค้า', promos: 'โปรโมชั่น', settings: 'ตั้งค่า', logs: 'Log' }
+const TABS = { orders: 'ออเดอร์', summary: 'สรุปยอด', pickup: 'รับเสื้อ', products: 'สินค้า', promos: 'โปรโมชั่น', banner: 'แบนเนอร์', settings: 'ตั้งค่า', logs: 'Log' }
 let logged = false
 let statusFilter = ''
 
@@ -217,6 +218,46 @@ const pages = {
       <button class="btn">บันทึก <span>→</span></button></form>`)
     $('#settings').onsubmit = guard(async e => {
       await api.saveSettings(Object.fromEntries(new FormData(e.target)))
+      toast('บันทึกแล้ว')
+      await refresh()
+    })
+  },
+
+  async banner(data, refresh) {
+    if (!data.banner) return shell('banner', html`<p class="empty">ยังไม่มีตารางแบนเนอร์ ให้รัน supabase/migrate-banner.sql ใน Supabase ก่อน</p>`)
+    const b = data.banner
+    shell('banner', html`<form class="panel banner-form" id="bannerform"><h2>แบนเนอร์หน้าแรก</h2>
+      <label class="check"><input name="active" type="checkbox" ${b.active && 'checked'}> แสดงแบนเนอร์บนหน้าแรก</label>
+      ${BANNER_TEXT.map(([name, label, max]) => html`<label>${label}<input name="${name}" value="${b[name]}" maxlength="${max}"></label>`)}
+      <label>ลิงก์ปุ่ม (ขึ้นต้น #/ เช่น #/p/รหัสสินค้า หรือ https://)<input name="button_link" value="${b.button_link}" pattern="(#/|https://).*"></label>
+      <label>รูป (เลือกได้สูงสุด 6 รูป; เว้นว่าง = ใช้รูปเดิม ${b.image_paths.length} รูป)<input name="images" type="file" accept="image/jpeg,image/png,image/webp" multiple></label>
+      <fieldset class="colors-grid"><legend>สีในแบนเนอร์</legend>
+        ${BANNER_COLORS.map(([name, label]) => html`<label>${label}<input name="${name}" type="color" value="${b[name]}"></label>`)}</fieldset>
+      <button class="btn">บันทึก <span>→</span></button></form>
+      <h2>ตัวอย่าง</h2><div id="bannerpreview"></div>`)
+    const form = $('#bannerform')
+    let picked = b.images
+    const values = () => {
+      const f = new FormData(form)
+      const v = { active: f.has('active'), button_link: f.get('button_link').trim() }
+      for (const [name] of BANNER_TEXT) v[name] = f.get(name).trim()
+      for (const [name] of BANNER_COLORS) v[name] = f.get(name)
+      return v
+    }
+    const preview = () => { $('#bannerpreview').innerHTML = bannerHtml({ ...values(), images: picked }) }
+    form.oninput = preview
+    form.images.onchange = () => {
+      const files = [...form.images.files].slice(0, 6)
+      picked = files.length ? files.map(f => URL.createObjectURL(f)) : b.images
+      preview()
+    }
+    preview()
+    form.onsubmit = guard(async e => {
+      const files = [...form.images.files].slice(0, 6)
+      const v = values()
+      if (v.button_link && !/^(#\/|https:\/\/)/.test(v.button_link)) return toast('ลิงก์ปุ่มต้องขึ้นต้นด้วย #/ หรือ https://')
+      const image_paths = files.length ? await Promise.all(files.map(api.uploadImage)) : b.image_paths
+      await api.saveBanner({ ...v, image_paths })
       toast('บันทึกแล้ว')
       await refresh()
     })

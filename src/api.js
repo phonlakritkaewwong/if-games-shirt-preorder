@@ -27,16 +27,20 @@ function real() {
     })),
     logout: async () => ok(await sb.auth.signOut()),
     async catalog() {
-      const [products, promos, settings] = await Promise.all([
+      const [products, promos, settings, banner] = await Promise.all([
         sb.from('products').select('*').order('sale_start', { ascending: false }),
         sb.from('promotions').select('*'),
         sb.from('settings').select('*').single(),
+        sb.from('banner').select('*').maybeSingle(),
       ])
+      // ยังไม่ได้รัน migrate-banner.sql = ไม่มีแบนเนอร์ หน้าเว็บส่วนอื่นยังทำงานปกติ
+      const b = banner.error ? null : banner.data
       return {
         products: ok(products).map(p => ({ ...p, images: p.image_paths.map(publicUrl), size_chart: publicUrl(p.size_chart_path),
           art: { color: p.shirt_color, front: publicUrl(p.art_front_path), back: publicUrl(p.art_back_path), sleeve: publicUrl(p.art_sleeve_path) } })),
         promos: ok(promos),
         settings: ok(settings),
+        banner: b && { ...b, images: b.image_paths.map(publicUrl) },
       }
     },
     getProfile: async () => ok(await sb.from('profiles').select('*').eq('user_id', (await user()).id).maybeSingle()),
@@ -61,6 +65,7 @@ function real() {
     saveProduct: async p => ok(await sb.from('products').upsert(p)),
     savePromo: async p => ok(await sb.from('promotions').upsert(p)),
     saveSettings: async s => ok(await sb.from('settings').update(s).eq('id', true)),
+    saveBanner: async b => ok(await sb.from('banner').update(b).eq('id', true)),
     logs: async () => ok(await sb.from('audit_log').select('*').order('id', { ascending: false }).limit(200)),
   }
 }
