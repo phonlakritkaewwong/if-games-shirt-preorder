@@ -244,7 +244,10 @@ const pages = {
       for (const [name] of BANNER_COLORS) v[name] = f.get(name)
       return v
     }
-    const preview = () => { $('#bannerpreview').innerHTML = bannerHtml({ ...values(), images: picked }) }
+    const preview = () => {
+      const v = values()
+      $('#bannerpreview').innerHTML = v.active ? bannerHtml({ ...v, images: picked }) : html`<p class="empty">ปิดแบนเนอร์อยู่ หน้าแรกจะไม่แสดงแบนเนอร์</p>`
+    }
     form.oninput = preview
     form.images.onchange = () => {
       const files = [...form.images.files].slice(0, 6)
