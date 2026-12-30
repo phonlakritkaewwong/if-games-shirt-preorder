@@ -70,10 +70,10 @@ function bindOrders(reload, settings) {
 
 async function exportCsv() {
   const list = await api.adminOrders(null, true)
-  const rows = [['ออเดอร์', 'เวลา', 'ชื่อ', 'รหัสนิสิต', 'เบอร์', 'สาขา', 'ชั้นปี', 'ติดต่อ', 'สินค้า', 'ไซส์', 'จำนวน', 'ราคา/ตัว', 'ส่วนลด', 'ยอดชำระ', 'สถานะ']]
+  const rows = [['ออเดอร์', 'เวลา', 'ชื่อ', 'รหัสนิสิต', 'เบอร์', 'สาขา', 'ชั้นปี', 'ติดต่อ', 'สินค้า', 'ไซส์', 'ชื่อบนเสื้อ', 'เบอร์', 'จำนวน', 'ราคา/ตัว', 'ส่วนลด', 'ยอดชำระ', 'สถานะ']]
   // ส่วนลด/ยอดชำระใส่แถวแรกของออเดอร์เท่านั้น รวมคอลัมน์ใน Excel จะไม่ซ้ำ
   for (const o of list) o.items.forEach((i, n) => rows.push([o.order_no, date(o.created_at), o.full_name, o.student_id, o.phone, o.major, o.year,
-    o.contact, i.product_name, i.size, i.qty, i.unit_price, n ? '' : o.discount, n ? '' : o.total, STATUS[o.status]]))
+    o.contact, i.product_name, i.size, i.print_name ?? '', i.print_number ?? '', i.qty, i.unit_price, n ? '' : o.discount, n ? '' : o.total, STATUS[o.status]]))
   const a = document.createElement('a')
   a.href = URL.createObjectURL(new Blob([toCsv(rows)], { type: 'text/csv' }))
   a.download = `orders-${new Date().toISOString().slice(0, 10)}.csv`
@@ -136,6 +136,8 @@ const pages = {
       <label>ไซส์ (คั่นด้วย ,)<input name="sizes" value="${p.sizes.join(',')}" required></label>
       <label>รูปสินค้า (เลือกได้หลายรูป${p.id ? '; เว้นว่าง = ใช้รูปเดิม' : ''})<input name="images" type="file" accept="image/jpeg,image/png,image/webp" multiple ${!p.id && 'required'}></label>
       <label>ตารางไซส์ (รูป)<input name="chart" type="file" accept="image/jpeg,image/png,image/webp"></label>
+      <label class="check"><input name="personalize" type="checkbox" ${p.personalize && 'checked'}> ให้ลูกค้าใส่ชื่อและเบอร์ 00-99 บนหลังเสื้อ</label>
+      <label class="check"><input name="free_size" type="checkbox" ${p.free_size && 'checked'}> ให้ลูกค้าพิมพ์ไซส์อื่นนอกรายการได้</label>
       <label class="check"><input name="three" type="checkbox" ${p.shirt_color && 'checked'}> เปิดให้ดูแบบ 3D (เสื้อยืดคอกลม)</label>
       <label>สีเสื้อ 3D<input name="shirt_color" type="color" value="${p.shirt_color ?? '#17141f'}"></label>
       ${[['art_front', 'ลายด้านหน้า'], ['art_back', 'ลายด้านหลัง'], ['art_sleeve', 'ลายแขน']].map(([name, label]) => html`
@@ -162,6 +164,7 @@ const pages = {
         ...(p.id && { id: p.id }),
         name: f.get('name'), section: f.get('section'), price: +f.get('price'),
         sizes: f.get('sizes').split(',').map(s => s.trim()).filter(Boolean),
+        personalize: f.has('personalize'), free_size: f.has('free_size'),
         image_paths: images.length ? images : p.image_paths,
         size_chart_path: chart ?? p.size_chart_path ?? null,
         description: f.get('description') || null, details: f.get('details') || null,

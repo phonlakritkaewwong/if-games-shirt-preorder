@@ -45,6 +45,9 @@ export function price(cart, products, promos, selected) {
   return { lines, subtotal, discount, total: subtotal - discount, applied }
 }
 
+// ชื่อ/เบอร์บนหลังเสื้อ (สินค้าที่เปิด personalize)
+export const printText = i => i.print_name ? `${i.print_name} #${i.print_number}` : ''
+
 export const promoRule = p => `ซื้อครบ ${p.min_qty} ตัว ` +
   (p.kind === 'amount' ? `ลด ${baht(p.amount)}` : p.kind === 'free' ? 'ฟรีตัวที่ถูกที่สุด (ทุกครบชุด)' : `ลด ${p.percent}%`)
 

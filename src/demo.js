@@ -57,7 +57,8 @@ export default {
     db.orders.unshift({
       ...db.profile, id: crypto.randomUUID(), order_no: db.orders.length + 1, status: 'pending_review',
       total: t.total, discount: t.discount, slip_path, created_at: new Date().toISOString(),
-      items: t.lines.map(l => ({ product_id: l.product_id, product_name: l.product.name, size: l.size, qty: l.qty, unit_price: l.product.price })),
+      items: t.lines.map(l => ({ product_id: l.product_id, product_name: l.product.name, size: l.size, qty: l.qty, unit_price: l.product.price,
+        print_name: l.print_name ?? null, print_number: l.print_number ?? null })),
     })
     save()
   },

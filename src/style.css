@@ -118,3 +118,4 @@ td .note { display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vert
 .items .qty { font-size: 1.15rem; }
 td .items { min-width: 11rem; }
 td .items .nm { font-size: .8rem; margin-top: 0; }
+.items .print { font-weight: 700; letter-spacing: .02em; }

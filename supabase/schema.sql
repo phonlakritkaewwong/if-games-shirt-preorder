@@ -26,6 +26,8 @@ create table public.products (
   art_front_path text,                             -- ลายแปะบนเสื้อ 3D (PNG พื้นใส)
   art_back_path text,
   art_sleeve_path text,
+  personalize boolean not null default false,      -- ให้ลูกค้าใส่ชื่อ (แทนคำว่า NAME) และเบอร์ 00-99 บนหลังเสื้อ
+  free_size boolean not null default false,        -- ให้ลูกค้าพิมพ์ไซส์อื่นนอกรายการได้ (พรีออเดอร์ สั่งตัดไซส์ได้)
   description text,
   details text,
   sale_start timestamptz not null default now(),
@@ -93,7 +95,9 @@ create table public.order_items (
   product_name text not null,
   size text not null,
   qty int not null,
-  unit_price int not null
+  unit_price int not null,
+  print_name text check (print_name is null or char_length(print_name) between 1 and 15),  -- ชื่อบนหลังเสื้อ
+  print_number text check (print_number is null or print_number ~ '^[0-9]{2}$')        -- เบอร์ 00-99
 );
 create index on public.order_items (order_id);
 
@@ -214,6 +218,8 @@ declare
   v_amount int;
   v_used uuid[] := '{}';
   v_n int := 0;
+  v_size text;
+  v_name text;
 begin
   if v_uid is null or not public.is_buu() then raise exception 'not_allowed'; end if;
   select * into v_profile from public.profiles where user_id = v_uid;
@@ -239,14 +245,25 @@ begin
           v_profile.student_id, v_profile.contact, p_slip_path, v_hash, p_slip_ref)
   returning id into v_order;
 
-  for v_item in select * from jsonb_to_recordset(p_items) as x(product_id uuid, size text, qty int) loop
+  for v_item in select * from jsonb_to_recordset(p_items) as x(product_id uuid, size text, qty int, print_name text, print_number text) loop
     select * into v_product from public.products
       where id = v_item.product_id and active and now() >= sale_start and (sale_end is null or now() < sale_end);
     if not found then raise exception 'not_on_sale'; end if;
     if v_item.qty is null or v_item.qty not between 1 and 20 then raise exception 'bad_qty'; end if;
-    if v_item.size is null or not (v_item.size = any (v_product.sizes)) then raise exception 'bad_size'; end if;
-    insert into public.order_items (order_id, product_id, product_name, size, qty, unit_price)
-    values (v_order, v_product.id, v_product.name, v_item.size, v_item.qty, v_product.price);
+    v_size := nullif(btrim(v_item.size), '');
+    if v_size is null or not (v_size = any (v_product.sizes) or (v_product.free_size and char_length(v_size) <= 30)) then
+      raise exception 'bad_size';
+    end if;
+    v_name := nullif(btrim(v_item.print_name), '');
+    if v_product.personalize then
+      if v_name is null or char_length(v_name) > 15 or v_item.print_number is null or v_item.print_number !~ '^[0-9]{2}$' then
+        raise exception 'bad_print';
+      end if;
+    elsif v_name is not null or v_item.print_number is not null then
+      raise exception 'bad_print';
+    end if;
+    insert into public.order_items (order_id, product_id, product_name, size, qty, unit_price, print_name, print_number)
+    values (v_order, v_product.id, v_product.name, v_size, v_item.qty, v_product.price, v_name, v_item.print_number);
   end loop;
 
   for v_promo in select * from public.promotions

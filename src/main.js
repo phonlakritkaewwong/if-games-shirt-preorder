@@ -1,7 +1,7 @@
 import './style.css'
 import { api, isDemo } from './api.js'
 import { admin } from './admin.js'
-import { html, baht, date, price, saleState, STATUS, STEPS } from './lib.js'
+import { html, baht, date, price, saleState, printText, STATUS, STEPS } from './lib.js'
 import { $, view, modal, toast, guard, bindSlips, shirtLines } from './ui.js'
 import { readSlipRef } from './slip.js'
 import { checkSlip } from './ocr.js'
@@ -68,7 +68,12 @@ function product(id) {
       ${p.art.color && html`<button class="btn ghost" id="view3d">ดูแบบ 3D <span>⟳</span></button>`}
       ${colors(p)}
       <fieldset class="sizes"><legend>เลือกไซส์</legend>
-        ${p.sizes.map(s => html`<label><input type="radio" name="size" value="${s}"><span>${s}</span></label>`)}</fieldset>
+        ${p.sizes.map(s => html`<label><input type="radio" name="size" value="${s}"><span>${s}</span></label>`)}
+        ${p.free_size && html`<label><input type="radio" name="size" value=""><span>ไซส์อื่น</span></label>
+          <input id="othersize" maxlength="30" placeholder="ระบุไซส์ที่ต้องการ เช่น 6XL" aria-label="ไซส์อื่น" hidden>`}</fieldset>
+      ${p.personalize && html`<fieldset class="print"><legend>ชื่อและเบอร์บนหลังเสื้อ</legend>
+        <label>ชื่อ (แทนคำว่า NAME)<input id="pname" maxlength="15" placeholder="ไม่เกิน 15 ตัวอักษร" autocomplete="off"></label>
+        <label>เบอร์ (00-99)<input id="pnum" inputmode="numeric" maxlength="2" pattern="[0-9]{2}" placeholder="เช่น 07" autocomplete="off"></label></fieldset>`}
       <button class="btn" id="add" ${saleState(p) !== 'open' && 'disabled'}>เพิ่มลงตะกร้า <span>→</span></button>
       ${p.size_chart && html`<details><summary>ตารางไซส์</summary><img src="${p.size_chart}" alt="ตารางไซส์ ${p.name}"></details>`}
       ${p.description && html`<details open><summary>คำอธิบาย</summary><p>${p.description}</p></details>`}
@@ -76,18 +81,29 @@ function product(id) {
     </div></article>
     <h2>สินค้าอื่นๆ</h2>${others(p.id)}`)
   if (p.art.color) $('#view3d').onclick = guard(() => view3d(p))
+  const other = $('#othersize')
+  if (other) for (const r of document.querySelectorAll('input[name=size]')) r.onchange = () => { other.hidden = r.value !== '' || !r.checked }
   $('#add').onclick = () => {
-    const size = $('input[name=size]:checked')?.value
-    if (!size) return toast('เลือกไซส์ก่อน')
+    const picked = $('input[name=size]:checked')
+    if (!picked) return toast('เลือกไซส์ก่อน')
+    const size = picked.value || other?.value.trim()
+    if (!size) return toast('ระบุไซส์ที่ต้องการ')
+    const extra = {}
+    if (p.personalize) {
+      extra.print_name = $('#pname').value.trim()
+      extra.print_number = $('#pnum').value.trim()
+      if (!extra.print_name) return toast('ใส่ชื่อบนหลังเสื้อก่อน')
+      if (!/^[0-9]{2}$/.test(extra.print_number)) return toast('ใส่เบอร์ 2 หลัก 00-99 เช่น 07')
+    }
     const cart = store.cart
-    const line = cart.find(l => l.product_id === p.id && l.size === size)
+    const line = cart.find(l => l.product_id === p.id && l.size === size && (l.print_name ?? '') === (extra.print_name ?? '') && (l.print_number ?? '') === (extra.print_number ?? ''))
     if (line) line.qty = Math.min(20, line.qty + 1)
-    else cart.push({ product_id: p.id, size, qty: 1 })
+    else cart.push({ product_id: p.id, size, qty: 1, ...extra })
     store.cart = cart
     $('#count').animate?.([{ scale: 1 }, { scale: 1.5 }, { scale: 1 }], 350)
     const t = calc()
     modal(html`<h2>เพิ่มลงในตะกร้าแล้ว!</h2>
-      <div class="added"><img src="${p.images[0]}" alt=""><div><b>${p.name}</b><p>${baht(p.price)}<br>ไซส์ ${size}</p></div>
+      <div class="added"><img src="${p.images[0]}" alt=""><div><b>${p.name}</b><p>${baht(p.price)}<br>ไซส์ ${size}${extra.print_name && html`<br>${printText(extra)}`}</p></div>
         <div><p class="row"><span>ยอดรวมในตะกร้า</span><b>${baht(t.total)}</b></p>
         <a class="btn" href="#/cart">ดูตะกร้า <span>→</span></a><a class="btn ghost" href="#/checkout">สั่งซื้อเลย <span>→</span></a><button class="link" data-close>เลือกซื้อต่อ</button></div></div>
       <h3>สินค้าอื่นๆ</h3>${others(p.id)}`)
@@ -119,9 +135,9 @@ function cart() {
   view(html`<h1>ตะกร้าของคุณ</h1><div class="two">
     <ul class="lines">${t.lines.map((l, i) => html`<li>
       <a href="#/p/${l.product_id}"><img src="${l.product.images[0]}" alt=""></a>
-      <div><b>${l.product.name}</b><p>ไซส์ ${l.size} · ${baht(l.product.price)}</p>
+      <div><b>${l.product.name}</b><p>ไซส์ ${l.size}${l.print_name && ` · ${printText(l)}`} · ${baht(l.product.price)}</p>
         <span class="qty"><button data-i="${i}" data-d="-1" aria-label="ลดจำนวน">−</button><b>${l.qty}</b><button data-i="${i}" data-d="1" aria-label="เพิ่มจำนวน">+</button></span>
-        <a href="#/p/${l.product_id}">เพิ่มไซส์อื่น</a></div>
+        <a href="#/p/${l.product_id}">${l.print_name ? 'เพิ่มตัวอื่น' : 'เพิ่มไซส์อื่น'}</a></div>
       <button class="x" data-i="${i}" data-d="0" aria-label="ลบ">✕</button></li>`)}</ul>
     <aside class="panel"><h2>สรุปคำสั่งซื้อ</h2>
       ${coupons.length > 0 && html`<h3>คูปองโปรโมชั่น</h3>${coupons.map(c => {
@@ -190,7 +206,7 @@ async function checkout() {
       <div class="bank"><strong class="bankname">${/กรุงไทย|krung ?thai|ktb/i.test(s.bank_name) && html`<img src="/banks/ktb.png" alt="" width="48" height="48">`}${s.bank_name}</strong><b>${s.account_no}</b><span>${s.account_name}</span>
         <button type="button" class="link" id="copy">คัดลอกเลขบัญชี</button></div>
       <p class="row total"><span>ยอดที่ต้องโอน</span><b>${baht(t.total)}</b></p>
-      <ul>${t.lines.map(l => html`<li>${l.product.name} ไซส์ ${l.size} × ${l.qty}</li>`)}</ul>
+      <ul>${t.lines.map(l => html`<li>${l.product.name} ไซส์ ${l.size}${l.print_name && ` · ${printText(l)}`} × ${l.qty}</li>`)}</ul>
       <h2>3. แนบสลิป</h2>
       <label>รูปสลิป (JPG/PNG ไม่เกิน 5 MB)<input type="file" name="slip" accept="image/jpeg,image/png,image/webp" required></label>
       <p id="slipcheck" role="status" style="white-space: pre-line"></p>
@@ -226,7 +242,7 @@ async function checkout() {
     f.delete('slip')
     if (slip.size > 5242880) return toast('ไฟล์สลิปใหญ่เกิน 5 MB')
     await api.saveProfile({ ...Object.fromEntries(f), year: +f.get('year') })
-    const items = t.lines.map(({ product_id, size, qty }) => ({ product_id, size, qty }))
+    const items = t.lines.map(({ product_id, size, qty, print_name, print_number }) => ({ product_id, size, qty, print_name, print_number }))
     await api.placeOrder(items, t.applied.map(a => a.id), slip, t.total, await readSlipRef(slip))
     store.cart = []
     store.promos = []

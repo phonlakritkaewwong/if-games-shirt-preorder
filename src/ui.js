@@ -1,8 +1,8 @@
 import { api } from './api.js'
-import { html, baht } from './lib.js'
+import { html, baht, printText } from './lib.js'
 
 // รายการเสื้อแบบเด่น: ชื่อ + ไซส์ตัวใหญ่ + จำนวน ใช้ทั้งหน้าลูกค้าและแอดมิน (ตรวจ/ส่งมอบง่าย)
-export const shirtLines = items => html`<div class="items">${[...new Set(items.map(i => i.product_name))].map(n => html`<p class="nm">${n}</p><ul>${items.filter(i => i.product_name === n).map(i => html`<li><b class="sz">${i.size}</b><b class="qty">× ${i.qty}</b></li>`)}</ul>`)}</div>`
+export const shirtLines = items => html`<div class="items">${[...new Set(items.map(i => i.product_name))].map(n => html`<p class="nm">${n}</p><ul>${items.filter(i => i.product_name === n).map(i => html`<li><b class="sz">${i.size}</b>${i.print_name && html`<span class="print">${printText(i)}</span>`}<b class="qty">× ${i.qty}</b></li>`)}</ul>`)}</div>`
 
 export const $ = s => document.querySelector(s)
 // การ์ดและหัวข้อค่อยๆ ลอยขึ้นตอนเลื่อนมาถึง (ปิดเองเมื่อผู้ใช้ตั้งลดการเคลื่อนไหว)
@@ -50,7 +50,8 @@ export function toast(text) {
 const ERRORS = {
   price_changed: 'ราคาหรือโปรโมชั่นเปลี่ยน กรุณารีโหลดแล้วตรวจยอดอีกครั้ง',
   not_on_sale: 'มีสินค้าที่ปิดรับแล้ว', slip_used: 'สลิปนี้เคยใช้แล้ว',
-  too_many_pending: 'มีออเดอร์รอตรวจครบ 5 รายการแล้ว', not_allowed: 'ใช้ได้เฉพาะบัญชี @go.buu.ac.th',
+  too_many_pending: 'มีออเดอร์รอตรวจครบ 5 รายการแล้ว', bad_print: 'ใส่ชื่อบนเสื้อไม่เกิน 15 ตัวอักษร และเบอร์ 2 หลัก (00-99)',
+  bad_size: 'ไซส์ไม่ถูกต้อง', not_allowed: 'ใช้ได้เฉพาะบัญชี @go.buu.ac.th',
 }
 
 // ครอบ handler: แสดง error และกันกดซ้ำระหว่างกำลังส่ง
