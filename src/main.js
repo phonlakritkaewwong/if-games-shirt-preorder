@@ -4,7 +4,7 @@ import { admin } from './admin.js'
 import { html, baht, date, price, saleState, printText, STATUS, STEPS } from './lib.js'
 import { $, view, modal, toast, guard, bindSlips, shirtLines } from './ui.js'
 import { readSlipRef } from './slip.js'
-import { bannerHtml } from './banner.js'
+import { bannerHtml, heroHtml, HERO_DEFAULT } from './banner.js'
 import { checkSlip } from './ocr.js'
 
 const store = {
@@ -34,7 +34,7 @@ const others = skip => html`<div class="grid">${live().filter(p => p.id !== skip
 function home() {
   const sections = [...new Set(live().map(p => p.section))]
   view(html`${data.banner?.active && bannerHtml(data.banner)}<div class="street"><h1>PICK-UP <span>KLUNGSHIRT</span></h1></div>
-    <div class="hero"><div><small>รับเสื้อ</small><h2>มารับเสื้อ</h2><p>ตรวจสอบสถานะและวันเวลารับเสื้อของคุณ</p><a class="btn" href="#/orders">ดูออเดอร์ของฉัน <span>→</span></a></div><div class="stage"><i class="big" aria-hidden="true">IF</i><img data-zoom class="c-back" src="/shirts/cut-back.webp" alt="เสื้อโปโล IF ด้านหลัง"><img data-zoom class="c-front" src="/shirts/cut-front.webp" alt="เสื้อโปโล IF Limited Edition"></div></div>
+    ${heroHtml(data.banner ?? HERO_DEFAULT)}
     ${data.settings.pickup_info && html`<p class="notice"><b>ประกาศรับเสื้อ</b>
 ${data.settings.pickup_info}</p>`}
     <nav class="tabs">${sections.map((s, i) => html`<button data-go="${i}">${s}</button>`)}</nav>

@@ -2,10 +2,11 @@ import { api } from './api.js'
 import { html, baht, date, toCsv, promoRule, STATUS, PAID } from './lib.js'
 import { $, view, modal, toast, guard, bindSlips, shirtLines } from './ui.js'
 import { checkSlip } from './ocr.js'
-import { bannerHtml } from './banner.js'
+import { bannerHtml, heroHtml } from './banner.js'
 
 const TABS = { orders: 'ออเดอร์', summary: 'สรุปยอด', pickup: 'รับเสื้อ', products: 'สินค้า', promos: 'โปรโมชั่น', banner: 'แบนเนอร์', settings: 'ตั้งค่า', logs: 'Log' }
 let logged = false
+const HERO_FIELDS = [['hero_label', 'ป้ายเล็กบนสุด', 40], ['hero_title', 'หัวข้อ', 60], ['hero_text', 'ข้อความ', 200], ['hero_button', 'ข้อความบนปุ่ม', 40], ['hero_big', 'ตัวอักษรใหญ่จางๆ หลังรูป', 6]]
 let statusFilter = ''
 
 const shell = (tab, body) => view(html`<h1>แอดมิน</h1><nav class="tabs">
@@ -233,13 +234,23 @@ const pages = {
       ${b.image_mobile_path && html`<label class="check"><input name="drop_mobile" type="checkbox"> เลิกใช้รูปมือถือเดิม (ใช้รูปจอคอมแทน)</label>`}
       <label>ลิงก์เมื่อกดแบนเนอร์ (ขึ้นต้น #/ เช่น #/p/รหัสสินค้า หรือ https://; ว่าง = กดไม่ได้)<input name="link" value="${b.link}" pattern="(#/|https://).*"></label>
       <label>คำอธิบายรูป (สำหรับคนที่มองไม่เห็นรูป)<input name="image_alt" value="${b.image_alt}" maxlength="120"></label>
+      <h2>กล่องดำ "มารับเสื้อ" ใต้หัวเว็บ</h2>
+      <label class="check"><input name="hero_active" type="checkbox" ${b.hero_active && 'checked'}> แสดงกล่องนี้บนหน้าแรก</label>
+      ${HERO_FIELDS.map(([name, label, max]) => html`<label>${label}<input name="${name}" value="${b[name]}" maxlength="${max}"></label>`)}
+      <label>ลิงก์ปุ่ม (ขึ้นต้น #/ หรือ https://)<input name="hero_link" value="${b.hero_link}" pattern="(#/|https://).*"></label>
+      <label>รูปใหญ่ด้านหน้า (PNG พื้นใสจะสวยสุด; เว้นว่าง = ใช้รูปเดิม)<input name="hero_front" type="file" accept="image/jpeg,image/png,image/webp"></label>
+      <label>รูปเล็กด้านหลัง (เว้นว่าง = ใช้รูปเดิม)<input name="hero_back" type="file" accept="image/jpeg,image/png,image/webp"></label>
       <button class="btn">บันทึก <span>→</span></button></form>
-      <h2>ตัวอย่างจอคอม</h2><div id="bannerdesk"></div><h2>ตัวอย่างมือถือ</h2><div id="bannermob" style="max-width:390px"></div>`)
+      <h2>ตัวอย่างแบนเนอร์ จอคอม</h2><div id="bannerdesk"></div><h2>ตัวอย่างแบนเนอร์ มือถือ</h2><div id="bannermob" style="max-width:390px"></div>
+      <h2>ตัวอย่างกล่องดำ</h2><div id="heroprev"></div>`)
     const form = $('#bannerform')
-    let desk = b.image_desktop, mob = b.image_mobile
+    let desk = b.image_desktop, mob = b.image_mobile, front = b.hero_front, back = b.hero_back
     const values = () => {
       const f = new FormData(form)
-      return { active: f.has('active'), link: f.get('link').trim(), image_alt: f.get('image_alt').trim() }
+      const v = { active: f.has('active'), link: f.get('link').trim(), image_alt: f.get('image_alt').trim(),
+        hero_active: f.has('hero_active'), hero_link: f.get('hero_link').trim() }
+      for (const [name] of HERO_FIELDS) v[name] = f.get(name).trim()
+      return v
     }
     const empty = text => html`<p class="empty">${text}</p>`
     const preview = () => {
@@ -247,16 +258,23 @@ const pages = {
       const m = form.drop_mobile?.checked && !form.image_mobile.files[0] ? null : mob
       $('#bannerdesk').innerHTML = !v.active ? empty('ปิดแบนเนอร์อยู่ หน้าแรกจะไม่แสดงแบนเนอร์') : desk ? bannerHtml({ ...v, image_desktop: desk }) : empty('ยังไม่ได้เลือกรูปจอคอม')
       $('#bannermob').innerHTML = !v.active ? '' : (m || desk) ? bannerHtml({ ...v, image_desktop: m || desk }) : ''
+      $('#heroprev').innerHTML = v.hero_active ? heroHtml({ ...v, hero_front: front, hero_back: back }) : empty('ซ่อนกล่องนี้อยู่')
     }
     form.oninput = preview
     form.image_desktop.onchange = () => { const f = form.image_desktop.files[0]; desk = f ? URL.createObjectURL(f) : b.image_desktop; preview() }
     form.image_mobile.onchange = () => { const f = form.image_mobile.files[0]; mob = f ? URL.createObjectURL(f) : b.image_mobile; preview() }
+    form.hero_front.onchange = () => { const f = form.hero_front.files[0]; front = f ? URL.createObjectURL(f) : b.hero_front; preview() }
+    form.hero_back.onchange = () => { const f = form.hero_back.files[0]; back = f ? URL.createObjectURL(f) : b.hero_back; preview() }
     preview()
     form.onsubmit = guard(async () => {
       const v = values()
       const [dFile] = form.image_desktop.files, [mFile] = form.image_mobile.files
       if (v.link && !/^(#\/|https:\/\/)/.test(v.link)) return toast('ลิงก์ต้องขึ้นต้นด้วย #/ หรือ https://')
       if (v.active && !dFile && !b.image_desktop_path) return toast('เลือกรูปแบนเนอร์จอคอมก่อน')
+      if (v.hero_link && !/^(#\/|https:\/\/)/.test(v.hero_link)) return toast('ลิงก์ปุ่มกล่องดำต้องขึ้นต้นด้วย #/ หรือ https://')
+      const [fFile] = form.hero_front.files, [bFile] = form.hero_back.files
+      v.hero_front_path = fFile ? await api.uploadImage(fFile) : b.hero_front_path ?? null
+      v.hero_back_path = bFile ? await api.uploadImage(bFile) : b.hero_back_path ?? null
       v.image_desktop_path = dFile ? await api.uploadImage(dFile) : b.image_desktop_path ?? null
       v.image_mobile_path = mFile ? await api.uploadImage(mFile) : form.drop_mobile?.checked ? null : b.image_mobile_path ?? null
       await api.saveBanner(v)

@@ -40,7 +40,8 @@ function real() {
           art: { color: p.shirt_color, front: publicUrl(p.art_front_path), back: publicUrl(p.art_back_path), sleeve: publicUrl(p.art_sleeve_path) } })),
         promos: ok(promos),
         settings: ok(settings),
-        banner: b && { ...b, image_desktop: publicUrl(b.image_desktop_path), image_mobile: publicUrl(b.image_mobile_path) },
+        banner: b && { ...b, image_desktop: publicUrl(b.image_desktop_path), image_mobile: publicUrl(b.image_mobile_path),
+          hero_front: publicUrl(b.hero_front_path), hero_back: publicUrl(b.hero_back_path) },
       }
     },
     getProfile: async () => ok(await sb.from('profiles').select('*').eq('user_id', (await user()).id).maybeSingle()),

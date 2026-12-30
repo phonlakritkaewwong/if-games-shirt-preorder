@@ -26,7 +26,9 @@ const seed = {
     product('d', 'เสื้อกีฬา', 'เสื้อกีฬาสีน้ำเงิน', 250, '#1f5fd9', 7),
   ],
   promos: [{ id: 'p1', product_ids: ['a'], label: '2 ตัว ลด 50%', min_qty: 2, percent: 50, active: true }],
-  banner: { active: false, image_desktop_path: null, image_mobile_path: null, image_alt: '', link: '' },
+  banner: { active: false, image_desktop_path: null, image_mobile_path: null, image_alt: '', link: '',
+    hero_active: true, hero_label: 'รับเสื้อ', hero_title: 'มารับเสื้อ', hero_text: 'ตรวจสอบสถานะและวันเวลารับเสื้อของคุณ', hero_button: 'ดูออเดอร์ของฉัน',
+    hero_link: '#/orders', hero_big: 'IF', hero_front_path: '/shirts/cut-front.webp', hero_back_path: '/shirts/cut-back.webp' },
 }
 
 const KEY = 'demo-db'
@@ -48,7 +50,8 @@ export default {
     products: db.products.map(p => ({ ...p, images: p.image_paths, size_chart: p.size_chart_path,
       art: { color: p.shirt_color, front: p.art_front_path, back: p.art_back_path, sleeve: p.art_sleeve_path } })),
     promos: db.promos, settings: db.settings,
-    banner: db.banner && { ...db.banner, image_desktop: db.banner.image_desktop_path, image_mobile: db.banner.image_mobile_path },
+    banner: db.banner && { ...db.banner, image_desktop: db.banner.image_desktop_path, image_mobile: db.banner.image_mobile_path,
+      hero_front: db.banner.hero_front_path, hero_back: db.banner.hero_back_path },
   }),
   getProfile: async () => db.profile,
   saveProfile: async p => { db.profile = { ...p, student_id: db.user.email.split('@')[0] }; save() },
